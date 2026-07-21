@@ -74,7 +74,8 @@ cd frontend && npm run build
 
 - Ready for a locally authenticated Codex subscription SDK demo and for a fully offline fallback demo.
 - The Codex subscription adapter is intended for this trusted local demo only. It is not a public multi-user deployment pattern; use a server-managed identity, tenant isolation, durable session storage, and request controls before production use.
-- The SDK's synchronous `run()` API has no safe per-call timeout parameter in version 0.144.4. Apply a deployment-level request timeout if a bounded runtime is required.
+- The browser stops waiting after 90 seconds and shows a recoverable error. The SDK's synchronous `run()` API has no safe per-call timeout parameter in version 0.144.4, so apply a deployment-level timeout to bound backend work.
+- Provider failures are sanitized by default. Set `CODEX_DEBUG_ERRORS=true` only during trusted local troubleshooting to include exception traces in backend logs.
 - Sessions are in-memory, capped at 100, and reset when the server restarts; they are demo continuity only, not a user-data store.
 - The environment, probabilities, impacts, and controls are curated illustrative inputs. They are not a live security inventory or actuarial forecast.
 - Portfolio search exhaustively evaluates the small catalogue of currently inactive controls within the given budget. It is not an autonomous remediation system.
