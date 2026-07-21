@@ -2,7 +2,42 @@
 
 > See the risk before you make the change.
 
-A Codex subscription SDK-powered security decision analyst. Users describe a proposed security change in ordinary language; Codex selects a schema-constrained investigation plan, the app runs deterministic attack-graph evidence, and Codex narrates an auditable recommendation.
+**ReCyra AI is a GPT-5.6 Sol-powered, tool-using security decision analyst built with Codex.** Users describe a proposed security change in ordinary language. GPT-5.6 Sol, running through the Codex subscription SDK, selects a schema-constrained investigation plan; ReCyra executes deterministic attack-graph simulations; and GPT-5.6 Sol turns the verified results into a clear, auditable security decision.
+
+The project deliberately separates reasoning from calculation: **GPT-5.6 Sol decides what to investigate and explains the result, while deterministic ReCyra tools calculate every probability, exposure value, and mitigation comparison.** This keeps the experience intelligent without allowing generated text to invent risk numbers.
+
+## OpenAI technology at a glance
+
+| OpenAI technology | How ReCyra uses it |
+| --- | --- |
+| **GPT-5.6 Sol** | Interprets natural-language security requests, selects one of the approved investigation plans, preserves scenario context across follow-ups, and produces a qualitative executive explanation. |
+| **Codex subscription SDK** | Runs GPT-5.6 Sol through the user's existing local Codex authentication, with strict output schemas, a read-only sandbox, denied approvals, and ephemeral threads. No OpenAI API key is required for this local hackathon demo. |
+| **Codex development workflow** | Helped plan the architecture, implement the React and FastAPI application, review security boundaries, build tests and evaluations, diagnose integration issues, and prepare the demo workflow. |
+
+## How GPT-5.6 Sol powers the analyst
+
+ReCyra uses `gpt-5.6-sol` in a guarded two-stage reasoning workflow:
+
+1. **Plan with GPT-5.6 Sol.** The model converts the user's request into a strict `InvestigationPlan` schema. It can select only the supported MFA exception, patch delay, or budget optimization scenario and approved parameters.
+2. **Execute deterministic tools.** ReCyra dispatches that validated plan to its NetworkX attack-graph engine. The engine calculates baseline risk, counterfactual risk, control comparisons, and budget-constrained portfolios.
+3. **Explain with GPT-5.6 Sol.** The same ephemeral Codex thread receives the validated plan and deterministic evidence, then returns a strict `SecurityDecision` containing a qualitative summary, recommendation, confidence, and scenario.
+4. **Ground and validate.** ReCyra rejects scenario mismatches, unsupported numeric prose, prohibited tool activity, and malformed schema output. Application-generated assumptions, recommendations, evidence, and tool traces remain tied to deterministic results.
+5. **Fail safely.** If Codex authentication, GPT-5.6 Sol, SDK execution, or schema validation is unavailable, ReCyra switches to a clearly labelled deterministic fallback so the security workflow remains usable and testable.
+
+This makes GPT-5.6 Sol the reasoning and communication layer—not an unverified risk calculator.
+
+## How Codex was used to build ReCyra
+
+Codex was part of the entire engineering lifecycle, not an add-on used only for the final narrative:
+
+- **Planning:** Codex turned the counterfactual-security concept into milestones, acceptance criteria, API contracts, model boundaries, and a judge-ready three-minute flow.
+- **Architecture:** Codex helped design the separation between GPT-5.6 Sol reasoning, deterministic attack-graph calculations, schema validation, and safe fallback behavior.
+- **Implementation:** Codex developed and refined the FastAPI backend, NetworkX simulation engine, Codex subscription adapter, React interface, scenario flow, evidence views, and responsive presentation mode.
+- **Security review:** Codex audited the implementation for unrestricted model behavior, unsupported claims, mutable baseline state, secret exposure, failure handling, and evidence grounding.
+- **Testing and evaluation:** Codex created unit, endpoint, adapter, follow-up, determinism, optimizer, and evaluation coverage. The current project passes 33 automated tests and 6 deterministic demo evaluations.
+- **Demo preparation:** Codex helped write the narration, synchronize the product walkthrough, verify the production build, and prepare the submission checklist.
+
+The runtime application also uses Codex directly: the `openai-codex` SDK starts an ephemeral, read-only, deny-all-approvals thread authenticated through `codex login`, and that thread runs GPT-5.6 Sol for structured planning and explanation.
 
 ## MVP scenarios
 
@@ -10,7 +45,7 @@ A Codex subscription SDK-powered security decision analyst. Users describe a pro
 2. **Patch delay** — "Can we delay the VPN patch for 30 days?"
 3. **Budget optimization** — "I have $500K. Where should I invest it?"
 
-Codex interprets and narrates. It never supplies risk probabilities or loss values; those are calculated by the graph engine.
+GPT-5.6 Sol, accessed through Codex, interprets and narrates. It never supplies risk probabilities or loss values; those are calculated by the graph engine.
 
 ## Architecture
 
@@ -20,12 +55,15 @@ React + Cytoscape
         v
 FastAPI analyst endpoint
         |
-        +-- Codex subscription SDK adapter (two-stage, schema-constrained)
+        +-- Codex subscription SDK
+        |       |
+        |       +-- GPT-5.6 Sol plan (strict schema)
+        |       +-- GPT-5.6 Sol explanation (strict schema)
         |
         +-- deterministic NetworkX risk engine
 ```
 
-The default provider uses cached local ChatGPT authentication from `codex login`; it does not read an OpenAI API key. Set `CODEX_ANALYST_ENABLED=false` for the deterministic demo analyst; SDK/login/schema failures also fall back safely. The UI clearly labels that fallback state. See OpenAI's official [Codex authentication](https://learn.chatgpt.com/docs/auth) and [Codex SDK](https://learn.chatgpt.com/docs/codex-sdk) documentation.
+The default provider is GPT-5.6 Sol (`CODEX_MODEL=gpt-5.6-sol`) through the Codex subscription SDK. It uses cached local ChatGPT authentication from `codex login`; it does not read an OpenAI API key. Set `CODEX_ANALYST_ENABLED=false` for the deterministic demo analyst; SDK, login, GPT-5.6 Sol, or schema failures also fall back safely. The UI clearly labels that fallback state. See OpenAI's official [Codex authentication](https://learn.chatgpt.com/docs/auth) and [Codex SDK](https://learn.chatgpt.com/docs/codex-sdk) documentation.
 
 ## Run locally
 
@@ -59,6 +97,8 @@ npm run dev
 ```
 
 Open `http://localhost:5173`.
+
+The curated sample environment used by the demo is stored in [`backend/app/data/environment.json`](backend/app/data/environment.json). It includes the attack graph, baseline controls, control costs, and illustrative risk inputs required to run every scenario without an external data source.
 
 ## Validate
 

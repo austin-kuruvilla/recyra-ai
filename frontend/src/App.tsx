@@ -11,7 +11,7 @@ import {
   Sparkles,
   TriangleAlert,
 } from "lucide-react";
-import { FormEvent, lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { FormEvent, lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { askAnalyst, getEnvironment } from "./api";
 import type { AnalystResult, Environment } from "./types";
 
@@ -31,6 +31,9 @@ const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD
 const formatMoney = (value?: number) => value === undefined ? "—" : money.format(value);
 
 function App() {
+  const recordingSetting = new URLSearchParams(window.location.search).get("recording");
+  const recordingMode = recordingSetting === "1" || recordingSetting === "auto";
+  const automaticRecordingMode = recordingSetting === "auto";
   const [environment, setEnvironment] = useState<Environment | null>(null);
   const [result, setResult] = useState<AnalystResult | null>(null);
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -40,10 +43,71 @@ function App() {
   const [view, setView] = useState<View>("executive");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [recordingArmed, setRecordingArmed] = useState(!recordingMode);
+  const sessionIdsRef = useRef<Partial<Record<ScenarioId, string>>>({});
+  const recordingStarted = useRef(false);
 
   useEffect(() => {
     getEnvironment().then(setEnvironment).catch(() => setError("Start the FastAPI backend on port 8000 to load the environment."));
   }, []);
+
+  useEffect(() => {
+    sessionIdsRef.current = sessionIds;
+  }, [sessionIds]);
+
+  useEffect(() => {
+    if (!recordingMode) return;
+    const startRecordingDemo = (event: KeyboardEvent) => {
+      if (event.code === "Space") {
+        event.preventDefault();
+        setRecordingArmed(true);
+      }
+    };
+    window.addEventListener("keydown", startRecordingDemo);
+    return () => window.removeEventListener("keydown", startRecordingDemo);
+  }, [recordingMode]);
+
+  useEffect(() => {
+    if (!automaticRecordingMode) return;
+    const automaticStart = window.setTimeout(() => setRecordingArmed(true), 3_000);
+    return () => window.clearTimeout(automaticStart);
+  }, [automaticRecordingMode]);
+
+  useEffect(() => {
+    if (!recordingMode || !recordingArmed || !environment || recordingStarted.current) return;
+    recordingStarted.current = true;
+    let cancelled = false;
+    const wait = (milliseconds: number) => new Promise<void>((resolve) => window.setTimeout(resolve, milliseconds));
+    const present = async () => {
+      // Hold the clean workspace during the personal introduction.
+      await wait(21_000);
+      if (cancelled) return;
+      await runPrompt(SCENARIOS[0].prompt, "mfa");
+      await wait(18_000);
+      setView("technical");
+      await wait(14_000);
+      setView("executive");
+      await runPrompt("Make it 48 hours.", "mfa");
+      await wait(15_000);
+      if (cancelled) return;
+      selectScenario("patch", SCENARIOS[1].prompt);
+      await wait(2_000);
+      await runPrompt(SCENARIOS[1].prompt, "patch");
+      await wait(19_000);
+      await runPrompt("What if only 7 days?", "patch");
+      await wait(13_000);
+      if (cancelled) return;
+      selectScenario("budget", SCENARIOS[2].prompt);
+      await wait(2_000);
+      await runPrompt(SCENARIOS[2].prompt, "budget");
+      await wait(18_000);
+      await runPrompt("Make the budget $300K.", "budget");
+    };
+    void present();
+    return () => { cancelled = true; };
+  // The recording sequence intentionally runs once after the environment loads.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [environment, recordingArmed, recordingMode]);
 
   const topPath = result?.simulation?.scenario.top_paths[0];
   const portfolio = result?.comparison?.portfolios[0];
@@ -68,22 +132,27 @@ function App() {
         ["Recommended exposure", formatMoney(leadingControl?.resulting_annual_expected_loss), leadingControl ? leadingControl.control : "Run mitigation comparison"],
       ];
 
-  async function runAnalysis(event?: FormEvent) {
-    event?.preventDefault();
-    const submittedMessage = message.trim();
+  async function runPrompt(prompt: string, scenarioId: ScenarioId) {
+    const submittedMessage = prompt.trim();
     if (!submittedMessage) return;
     setLoading(true);
     setError(null);
     try {
-      const next = await askAnalyst(submittedMessage, sessionIds[activeScenario]);
+      const next = await askAnalyst(submittedMessage, sessionIdsRef.current[scenarioId]);
       setResult(next);
-      setSessionIds((current) => ({ ...current, [activeScenario]: next.session_id }));
+      sessionIdsRef.current = { ...sessionIdsRef.current, [scenarioId]: next.session_id };
+      setSessionIds(sessionIdsRef.current);
       setTurns((current) => [...current, { message: submittedMessage, result: next }].slice(-3));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Analysis failed.");
     } finally {
       setLoading(false);
     }
+  }
+
+  async function runAnalysis(event?: FormEvent) {
+    event?.preventDefault();
+    await runPrompt(message, activeScenario);
   }
 
   function selectScenario(id: ScenarioId, prompt: string) {
@@ -95,6 +164,7 @@ function App() {
     setError(null);
     setView("executive");
     setSessionIds((current) => ({ ...current, [id]: undefined }));
+    sessionIdsRef.current = { ...sessionIdsRef.current, [id]: undefined };
   }
 
   function resetDemo() {
@@ -110,6 +180,7 @@ function App() {
 
   return (
     <div className="app-shell">
+      {recordingMode && !recordingArmed && <div className="recording-ready"><Network size={30} /><strong>ReCyra AI guided demo</strong><span>{automaticRecordingMode ? "Starting automatically" : "Press Space to begin recording"}</span></div>}
       <aside className="sidebar">
         <div className="brand-mark"><Network size={20} /><span>ReCyra AI</span></div>
         <div className="brand-subtitle">Security decision analyst</div>
@@ -129,6 +200,7 @@ function App() {
         <header className="topbar">
           <div><p className="eyebrow">Northstar Retail / Decision workspace</p><h1>See the risk before you make the change.</h1></div>
           <div className="topbar-actions">
+            {recordingMode && <div className="recording-badge"><span /> Guided video demo</div>}
             <div className={`model-badge ${result?.mode === "demo_fallback" ? "fallback" : ""}`}><Sparkles size={14} />{result?.mode === "demo_fallback" ? "Deterministic demo fallback" : "Codex subscription analyst"}</div>
             <button className="reset-button" onClick={resetDemo}><RotateCcw size={14} /> Reset demo</button>
           </div>

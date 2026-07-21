@@ -1,5 +1,11 @@
 .DS_Store
 .env
+.env.*
+!.env.example
+.codex/
+.idea/
+.vscode/
+*.log
 .venv/
 .venv311/
 __pycache__/
@@ -11,3 +17,12 @@ dist/
 *.tsbuildinfo
 frontend/vite.config.js
 frontend/vite.config.d.ts
+
+# Local demo recordings and audio exports
+video/
+*.mp4
+*.mov
+*.m4a
+*.aiff
+*.wav
+*.webm

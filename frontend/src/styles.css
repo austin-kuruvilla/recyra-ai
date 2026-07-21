@@ -20,6 +20,10 @@ button, textarea { font: inherit; }
 button { cursor: pointer; }
 
 .app-shell { min-height: 100vh; display: grid; grid-template-columns: 220px 1fr; background: radial-gradient(circle at 80% 0%, #10251e 0, #07110f 34%); }
+.recording-ready { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; justify-items: center; gap: 12px; background: radial-gradient(circle at 50% 40%, #15372b 0, rgba(7, 17, 15, .98) 45%); color: #e8f5f0; }
+.recording-ready svg { color: var(--green); filter: drop-shadow(0 0 13px rgba(89, 220, 170, .5)); }
+.recording-ready strong { font-family: Manrope, sans-serif; font-size: 28px; letter-spacing: -.03em; }
+.recording-ready span { color: #78958a; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
 .sidebar { border-right: 1px solid var(--line); padding: 27px 18px; display: flex; flex-direction: column; min-height: 100vh; background: rgba(6, 16, 13, .88); }
 .brand-mark { display: flex; align-items: center; gap: 9px; font-family: Manrope, sans-serif; font-weight: 700; font-size: 15px; letter-spacing: .08em; color: #f3fbf7; }
 .brand-mark svg { color: var(--green); }
@@ -43,6 +47,9 @@ main { padding: 28px 34px 44px; overflow: hidden; }
 .model-badge { display: flex; align-items: center; gap: 7px; background: #10251f; border: 1px solid #23503f; color: #aee8d1; border-radius: 99px; padding: 8px 12px; font-size: 11px; font-weight: 600; white-space: nowrap; }
 .model-badge.fallback { color: #ffd18b; border-color: #755126; background: #2a2014; }
 .topbar-actions { display: flex; gap: 8px; align-items: center; }
+.recording-badge { display: inline-flex; align-items: center; gap: 7px; border: 1px solid #663336; background: #251517; color: #ffaaa6; border-radius: 99px; padding: 8px 11px; font-size: 10px; font-weight: 700; letter-spacing: .03em; }
+.recording-badge span { width: 7px; height: 7px; border-radius: 50%; background: var(--red); box-shadow: 0 0 10px rgba(255, 98, 91, .75); animation: recording-pulse 1.4s ease-in-out infinite; }
+@keyframes recording-pulse { 50% { opacity: .38; } }
 .reset-button { display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; border: 1px solid #29483d; background: #0c1d18; border-radius: 99px; color: #9ab5ab; font-size: 10px; font-weight: 700; }
 .reset-button:hover { color: #e0eee8; border-color: #477666; }
 
