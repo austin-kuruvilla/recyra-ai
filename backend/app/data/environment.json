@@ -1,0 +1,93 @@
+{
+  "name": "Northstar Retail — demo environment",
+  "description": "Curated mid-size company topology for transparent hackathon simulations.",
+  "assumptions": [
+    "Probabilities are illustrative annual estimates for the curated environment.",
+    "Attack steps are treated as conditionally independent within a path.",
+    "Multiple paths to one asset are combined with a noisy-OR approximation.",
+    "Loss events across different assets are summed and may remain correlated, which can overstate total exposure.",
+    "Financial impact includes response, downtime, regulatory, and recovery costs."
+  ],
+  "nodes": [
+    {"id": "threat_actor", "label": "Threat actor", "kind": "threat", "impact": 0, "source": true},
+    {"id": "cfo_identity", "label": "CFO identity", "kind": "identity", "impact": 180000},
+    {"id": "identity_provider", "label": "Identity provider", "kind": "identity", "impact": 850000},
+    {"id": "vpn", "label": "Corporate VPN", "kind": "gateway", "impact": 650000},
+    {"id": "cfo_laptop", "label": "CFO laptop", "kind": "endpoint", "impact": 240000},
+    {"id": "finance_app", "label": "Finance application", "kind": "application", "impact": 2400000},
+    {"id": "file_server", "label": "File server", "kind": "server", "impact": 1100000},
+    {"id": "customer_db", "label": "Customer database", "kind": "data", "impact": 6800000},
+    {"id": "backup_vault", "label": "Backup vault", "kind": "data", "impact": 3200000}
+  ],
+  "controls": [
+    {"id": "mfa", "label": "Multi-factor authentication", "enabled": true, "cost": 70000},
+    {"id": "passkeys", "label": "Phishing-resistant passkeys", "enabled": false, "cost": 95000},
+    {"id": "conditional_access", "label": "Conditional access", "enabled": true, "cost": 45000},
+    {"id": "device_trust", "label": "Managed-device trust", "enabled": true, "cost": 60000},
+    {"id": "vpn_patch", "label": "Current VPN security patch", "enabled": true, "cost": 30000},
+    {"id": "edr", "label": "Endpoint detection and response", "enabled": true, "cost": 120000},
+    {"id": "segmentation", "label": "Database network segmentation", "enabled": false, "cost": 160000},
+    {"id": "backup_isolation", "label": "Isolated backup access", "enabled": true, "cost": 75000}
+  ],
+  "edges": [
+    {
+      "source": "threat_actor", "target": "cfo_identity", "technique": "Credential phishing",
+      "base_probability": 0.62,
+      "control_factors": {
+        "mfa": {"enabled": 0.12, "disabled": 1.0},
+        "passkeys": {"enabled": 0.22, "disabled": 1.0},
+        "conditional_access": {"enabled": 0.55, "disabled": 1.0}
+      }
+    },
+    {
+      "source": "cfo_identity", "target": "identity_provider", "technique": "Valid account abuse",
+      "base_probability": 0.90,
+      "control_factors": {"device_trust": {"enabled": 0.65, "disabled": 1.0}}
+    },
+    {
+      "source": "identity_provider", "target": "vpn", "technique": "Trusted session creation",
+      "base_probability": 0.82,
+      "control_factors": {"conditional_access": {"enabled": 0.55, "disabled": 1.0}}
+    },
+    {
+      "source": "threat_actor", "target": "vpn", "technique": "Exploit public-facing application",
+      "base_probability": 0.35,
+      "control_factors": {"vpn_patch": {"enabled": 0.08, "disabled": 1.0}}
+    },
+    {
+      "source": "vpn", "target": "cfo_laptop", "technique": "Remote service access",
+      "base_probability": 0.72,
+      "control_factors": {"edr": {"enabled": 0.45, "disabled": 1.0}}
+    },
+    {
+      "source": "vpn", "target": "file_server", "technique": "Network service discovery",
+      "base_probability": 0.52,
+      "control_factors": {"segmentation": {"enabled": 0.35, "disabled": 1.0}}
+    },
+    {
+      "source": "cfo_laptop", "target": "finance_app", "technique": "Session token theft",
+      "base_probability": 0.68,
+      "control_factors": {"edr": {"enabled": 0.50, "disabled": 1.0}}
+    },
+    {
+      "source": "cfo_laptop", "target": "file_server", "technique": "Lateral movement",
+      "base_probability": 0.55,
+      "control_factors": {"edr": {"enabled": 0.50, "disabled": 1.0}}
+    },
+    {
+      "source": "file_server", "target": "customer_db", "technique": "Service account pivot",
+      "base_probability": 0.75,
+      "control_factors": {"segmentation": {"enabled": 0.30, "disabled": 1.0}}
+    },
+    {
+      "source": "finance_app", "target": "customer_db", "technique": "Application trust abuse",
+      "base_probability": 0.44,
+      "control_factors": {"segmentation": {"enabled": 0.50, "disabled": 1.0}}
+    },
+    {
+      "source": "file_server", "target": "backup_vault", "technique": "Backup credential discovery",
+      "base_probability": 0.35,
+      "control_factors": {"backup_isolation": {"enabled": 0.12, "disabled": 1.0}}
+    }
+  ]
+}
