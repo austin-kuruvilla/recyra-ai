@@ -63,7 +63,7 @@ FastAPI analyst endpoint
         +-- deterministic NetworkX risk engine
 ```
 
-The default provider is GPT-5.6 Sol (`CODEX_MODEL=gpt-5.6-sol`) through the Codex subscription SDK. It uses cached local ChatGPT authentication from `codex login`; it does not read an OpenAI API key. Set `CODEX_ANALYST_ENABLED=false` for the deterministic demo analyst; SDK, login, GPT-5.6 Sol, or schema failures also fall back safely. The UI clearly labels that fallback state. See OpenAI's official [Codex authentication](https://learn.chatgpt.com/docs/auth) and [Codex SDK](https://learn.chatgpt.com/docs/codex-sdk) documentation.
+The default provider is GPT-5.6 Sol (`CODEX_MODEL=gpt-5.6-sol`) through the Codex subscription SDK. It uses cached local Codex authentication from `codex login`; it does not read an OpenAI API key. Set `CODEX_ANALYST_ENABLED=false` for the deterministic demo analyst; SDK, login, GPT-5.6 Sol, or schema failures also fall back safely. The UI clearly labels that fallback state. See OpenAI's official [Codex documentation](https://developers.openai.com/codex/) for authentication and SDK setup.
 
 ## Run locally
 
